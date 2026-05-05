@@ -1,4 +1,4 @@
-# Symbols Kanban (sym-todo-listv5)
+# Symbols Kanban
 
 A dynamic, high-performance Kanban board application built with [Symbols](https://symbols.app) and [DOMQL](https://domql.com). This project demonstrates a reactive UI for task management with drag-and-drop capabilities, detailed task editing, and a built-in calendar view.
 
