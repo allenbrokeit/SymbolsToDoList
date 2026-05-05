@@ -1,6 +1,4 @@
 export const TaskCard = {
-  key: (el, s) => s.id, // Critical for list performance: prevents DOMQL from destroying and rebuilding elements on every array mutation
-  
   display: 'flex',
   flexDirection: 'column',
   padding: 'A',
@@ -25,14 +23,14 @@ export const TaskCard = {
 
   draggable: 'true',
   onDragstart: (e, el, s) => {
-    el.context.state.update({ draggedTaskId: s.id })
+    s.root.update({ draggedTaskId: s.id })
     setTimeout(() => {
       el.node.style.opacity = '0.5'
     }, 0)
   },
   onDragend: (e, el, s) => {
     el.node.style.opacity = '1'
-    el.context.state.update({ draggedTaskId: null })
+    s.root.update({ draggedTaskId: null })
   },
   
   onClick: (e, el, s) => el.context.methods.openEditTaskModal.call(el, s),
@@ -95,8 +93,8 @@ export const TaskCard = {
         Icon: { icon: 'trash', width: 'Z', height: 'Z' },
         onClick: (e, el, s) => {
           e.stopPropagation()
-          const state = el.context.state
-          const currentTasks = state.parse().tasks || []
+          const rootState = s.root
+          const currentTasks = rootState.parse().tasks || []
           const newTasks = currentTasks.filter(t => t.id !== s.id)
           // Centralized atomic replacement fixes the ghosting and refresh bugs
           el.context.methods.updateTasks.call(el, newTasks)

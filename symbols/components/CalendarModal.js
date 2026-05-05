@@ -4,14 +4,14 @@ export const CalendarModal = {
   align: 'center center',
   zIndex: '120',
   padding: 'A',
-  if: (el, s) => s.root.activeModal === 'calendar',
+  display: (el, s) => s.root.activeModal === 'calendar' ? 'flex' : 'none',
 
   Backdrop: {
     position: 'absolute',
     top: '0', left: '0', right: '0', bottom: '0',
     background: 'rgba(2, 8, 23, 0.4)',
     backdropFilter: 'blur(4px)',
-    onClick: (e, el, s) => el.context.methods.closeTaskModal.call(el)
+    onClick: (e, el, s) => s.root.update({ activeModal: 'task' })
   },
 
   Content: {
@@ -36,7 +36,12 @@ export const CalendarModal = {
         fontSize: 'Z',
         fontWeight: 'semibold',
         color: 'foreground',
-        text: (el, s) => `${el.call('getMonthName', s.root.currentMonthDate)} ${el.call('getYear', s.root.currentMonthDate)}`
+        text: (el, s) => {
+          const dateStr = s?.root?.currentMonthDate || new Date().toISOString();
+          const monthName = el.context.functions.getMonthName(dateStr);
+          const year = el.context.functions.getYear(dateStr);
+          return `${monthName} ${year}`;
+        }
       },
 
       Nav: {
@@ -52,10 +57,10 @@ export const CalendarModal = {
           '.isHovered': { background: 'white.0.1', color: 'foreground' },
           Icon: { icon: 'chevronLeft', width: 'Z', height: 'Z' },
           onClick: (e, el, s) => {
-            const state = el.context.state
-            const date = new Date(state.currentMonthDate)
+            const rootState = s.root
+            const date = new Date(rootState.currentMonthDate)
             date.setMonth(date.getMonth() - 1)
-            state.update({ currentMonthDate: date.toISOString() })
+            rootState.update({ currentMonthDate: date.toISOString() })
           }
         },
         Next: {
@@ -69,10 +74,10 @@ export const CalendarModal = {
           '.isHovered': { background: 'white.0.1', color: 'foreground' },
           Icon: { icon: 'chevronRight', width: 'Z', height: 'Z' },
           onClick: (e, el, s) => {
-            const state = el.context.state
-            const date = new Date(state.currentMonthDate)
+            const rootState = s.root
+            const date = new Date(rootState.currentMonthDate)
             date.setMonth(date.getMonth() + 1)
-            state.update({ currentMonthDate: date.toISOString() })
+            rootState.update({ currentMonthDate: date.toISOString() })
           }
         }
       }
@@ -95,7 +100,10 @@ export const CalendarModal = {
       background: 'hsla(0, 0%, 100%, 0.03)',
       padding: 'X',
       round: 'Z',
-      children: (el, s) => el.call('getCalendarDays', s.root.currentMonthDate),
+      children: (el, s) => {
+        const dateStr = s?.root?.currentMonthDate || new Date().toISOString();
+        return el.context.functions.getCalendarDays(dateStr);
+      },
       childExtends: {
         tag: 'button',
         aspectRatio: '1/1',
@@ -106,22 +114,22 @@ export const CalendarModal = {
         transition: 'all 0.2s ease',
         text: (el, s) => s.day,
         background: (el, s) => {
-          if (s.root.draftTask?.dateCreated === s.dateStr) return 'primary'
+          if (s?.root?.draftTask?.dateCreated === s.dateStr) return 'primary'
           return 'transparent'
         },
         color: (el, s) => {
-          if (s.root.draftTask?.dateCreated === s.dateStr) return 'white'
+          if (s?.root?.draftTask?.dateCreated === s.dateStr) return 'white'
           if (!s.isCurrentMonth) return 'hsla(0, 0%, 100%, 0.2)'
           return 'foreground'
         },
         '.isHovered': {
-          background: (el, s) => s.root.draftTask?.dateCreated === s.dateStr ? 'primary' : 'white.0.1'
+          background: (el, s) => s?.root?.draftTask?.dateCreated === s.dateStr ? 'primary' : 'white.0.1'
         },
         onClick: (e, el, s) => {
-          const state = el.context.state
-          state.draftTask.dateCreated = s.dateStr
-          state.activeModal = 'task'
-          state.update()
+          const rootState = s?.root || el.context.state
+          rootState.draftTask.dateCreated = s.dateStr
+          rootState.activeModal = 'task'
+          rootState.update()
         }
       },
       childrenAs: 'state'
@@ -140,7 +148,7 @@ export const CalendarModal = {
         color: 'foreground',
         cursor: 'pointer',
         '.isHovered': { background: 'white.0.05' },
-        onClick: (e, el, s) => el.context.state.update({ activeModal: 'task' })
+        onClick: (e, el, s) => s.root.update({ activeModal: 'task' })
       }
     }
   }

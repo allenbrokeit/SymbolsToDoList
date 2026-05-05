@@ -54,8 +54,8 @@ export const TaskModal = {
       autocomplete: 'off',
       onSubmit: (e, el, s) => {
         e.preventDefault()
-        const state = el.context.state
-        const parsedState = state.parse()
+        const rootState = s.root
+        const parsedState = rootState.parse()
         const draft = parsedState.draftTask || {}
         const currentEditId = parsedState.editingTaskId || ''
         const isEdit = !currentEditId.startsWith('new-')
@@ -82,9 +82,9 @@ export const TaskModal = {
         el.context.methods.updateTasks.call(el, newTasks)
         
         // Completely reset draftTask using direct assignment with null to force deepMerge to overwrite
-        state.draftTask = { title: null, summary: null, priority: 'low', dateCreated: null, columnId: 'todo' }
+        rootState.draftTask = { title: null, summary: null, priority: 'low', dateCreated: null, columnId: 'todo' }
         
-        state.update({ 
+        rootState.update({ 
           activeModal: null, 
           editingTaskId: null
         })
@@ -135,7 +135,11 @@ export const TaskModal = {
               key: (el, s) => 'date-' + s.root.draftTask?.dateCreated,
               text: (el, s) => s.root.draftTask?.dateCreated || 'Select date'
             },
-            onClick: (e, el, s) => el.context.state.update({ activeModal: 'calendar' })
+            onClick: (e, el, s) => {
+              e.preventDefault()
+              e.stopPropagation()
+              s.root.update({ activeModal: 'calendar' })
+            }
           }
         },
         PriorityField: {
@@ -172,7 +176,10 @@ export const TaskModal = {
         flow: 'x', gap: 'A', padding: 'A 0 0 0',
         CancelBtn: {
           flex: '1', tag: 'button', type: 'button', text: 'Cancel', padding: 'A', round: 'A', background: 'transparent', border: '1px solid border', color: 'foreground', fontWeight: '600', cursor: 'pointer',
-          onClick: (e, el, s) => el.context.methods.closeTaskModal.call(el)
+          onClick: (e, el, s) => {
+            e.preventDefault()
+            el.context.methods.closeTaskModal.call(el)
+          }
         },
         SaveBtn: {
           flex: '1', tag: 'button', type: 'submit', theme: 'buttonPrimary', text: (el, s) => s.root.editingTaskId?.startsWith('new-') ? 'Create Task' : 'Update Task', padding: 'A', round: 'A', border: 'none', fontWeight: 'bold', cursor: 'pointer'

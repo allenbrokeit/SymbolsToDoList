@@ -1,19 +1,11 @@
 export const updateTasks = function (newTasks) {
-  const state = this.context.state
-  const tasksProxy = state.tasks
-  if (tasksProxy) {
-    // Atomic in-place replacement:
-    // 1. Truncate the proxy array to 0 to ensure all "ghost" elements are removed
-    tasksProxy.length = 0
-    // 2. Repopulate with the new filtered/mapped array
-    tasksProxy.push(...newTasks)
-    // 3. Trigger a single global re-render
-    state.update()
-  }
+  const state = this.state.root
+  // Reassign to a new array to trigger signal reactivity
+  state.tasks = [...newTasks]
 }
 
 export const resetDraftTask = function () {
-  const state = this.context.state
+  const state = this.state.root
   state.update({
     draftTask: { title: null, summary: null, priority: 'low', dateCreated: null, columnId: 'todo' },
     editingTaskId: null
@@ -21,7 +13,7 @@ export const resetDraftTask = function () {
 }
 
 export const openNewTaskModal = function (columnId) {
-  const state = this.context.state
+  const state = this.state.root
   const today = new Date()
   const y = today.getFullYear()
   const m = (today.getMonth() + 1).toString().padStart(2, '0')
@@ -44,7 +36,7 @@ export const openNewTaskModal = function (columnId) {
 }
 
 export const openEditTaskModal = function (taskProxy) {
-  const state = this.context.state
+  const state = this.state.root
   const task = taskProxy.parse ? taskProxy.parse() : taskProxy
   
   state.draftTask = {
@@ -62,7 +54,7 @@ export const openEditTaskModal = function (taskProxy) {
 }
 
 export const closeTaskModal = function () {
-  const state = this.context.state
+  const state = this.state.root
   state.draftTask = { title: null, summary: null, priority: 'low', dateCreated: null, columnId: 'todo' }
   
   state.update({ 
