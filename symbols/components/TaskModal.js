@@ -54,8 +54,8 @@ export const TaskModal = {
       autocomplete: 'off',
       onSubmit: (e, el, s) => {
         e.preventDefault()
-        const state = el.context.state
-        const parsedState = state.parse()
+        const rootState = s.root
+        const parsedState = rootState.parse()
         const draft = parsedState.draftTask || {}
         const currentEditId = parsedState.editingTaskId || ''
         const isEdit = !currentEditId.startsWith('new-')
@@ -82,9 +82,9 @@ export const TaskModal = {
         el.context.methods.updateTasks.call(el, newTasks)
         
         // Completely reset draftTask using direct assignment with null to force deepMerge to overwrite
-        state.draftTask = { title: null, summary: null, priority: 'low', dateCreated: null, columnId: 'todo' }
+        rootState.draftTask = { title: null, summary: null, priority: 'low', dateCreated: null, columnId: 'todo' }
         
-        state.update({ 
+        rootState.update({ 
           activeModal: null, 
           editingTaskId: null
         })
@@ -135,7 +135,7 @@ export const TaskModal = {
               key: (el, s) => 'date-' + s.root.draftTask?.dateCreated,
               text: (el, s) => s.root.draftTask?.dateCreated || 'Select date'
             },
-            onClick: (e, el, s) => el.context.state.update({ activeModal: 'calendar' })
+            onClick: (e, el, s) => s.root.update({ activeModal: 'calendar' })
           }
         },
         PriorityField: {

@@ -11,7 +11,8 @@
     "deploy": "npx smbls deploy"
   },
   "dependencies": {
-    "smbls": "^3.7.6"
+    "@supabase/supabase-js": "^2.102.1",
+    "smbls": "3.14.1"
   },
   "publishConfig": {
     "access": "restricted"

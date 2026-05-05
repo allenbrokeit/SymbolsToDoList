@@ -52,10 +52,10 @@ export const CalendarModal = {
           '.isHovered': { background: 'white.0.1', color: 'foreground' },
           Icon: { icon: 'chevronLeft', width: 'Z', height: 'Z' },
           onClick: (e, el, s) => {
-            const state = el.context.state
-            const date = new Date(state.currentMonthDate)
+            const rootState = s.root
+            const date = new Date(rootState.currentMonthDate)
             date.setMonth(date.getMonth() - 1)
-            state.update({ currentMonthDate: date.toISOString() })
+            rootState.update({ currentMonthDate: date.toISOString() })
           }
         },
         Next: {
@@ -69,10 +69,10 @@ export const CalendarModal = {
           '.isHovered': { background: 'white.0.1', color: 'foreground' },
           Icon: { icon: 'chevronRight', width: 'Z', height: 'Z' },
           onClick: (e, el, s) => {
-            const state = el.context.state
-            const date = new Date(state.currentMonthDate)
+            const rootState = s.root
+            const date = new Date(rootState.currentMonthDate)
             date.setMonth(date.getMonth() + 1)
-            state.update({ currentMonthDate: date.toISOString() })
+            rootState.update({ currentMonthDate: date.toISOString() })
           }
         }
       }
@@ -118,10 +118,10 @@ export const CalendarModal = {
           background: (el, s) => s.root.draftTask?.dateCreated === s.dateStr ? 'primary' : 'white.0.1'
         },
         onClick: (e, el, s) => {
-          const state = el.context.state
-          state.draftTask.dateCreated = s.dateStr
-          state.activeModal = 'task'
-          state.update()
+          const rootState = s.root
+          rootState.draftTask.dateCreated = s.dateStr
+          rootState.activeModal = 'task'
+          rootState.update()
         }
       },
       childrenAs: 'state'
@@ -140,7 +140,7 @@ export const CalendarModal = {
         color: 'foreground',
         cursor: 'pointer',
         '.isHovered': { background: 'white.0.05' },
-        onClick: (e, el, s) => el.context.state.update({ activeModal: 'task' })
+        onClick: (e, el, s) => s.root.update({ activeModal: 'task' })
       }
     }
   }

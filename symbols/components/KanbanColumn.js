@@ -12,19 +12,19 @@ export const KanbanColumn = {
   },
   onDrop: (e, el, s) => {
     e.preventDefault()
-    const state = el.context.state
-    const draggedId = state.draggedTaskId
+    const rootState = s.root
+    const draggedId = rootState.draggedTaskId
     if (!draggedId) return
     
     // Parse from root state to safely handle arrays
-    const currentTasks = state.parse().tasks || []
+    const currentTasks = rootState.parse().tasks || []
     const updatedTasks = currentTasks.map(task => 
       task.id === draggedId ? { ...task, columnId: s.id } : task
     )
     
     // Use central update method to ensure proxy remains intact and clean
     el.context.methods.updateTasks.call(el, updatedTasks)
-    state.update({ draggedTaskId: null })
+    rootState.update({ draggedTaskId: null })
   },
 
   Header: {
@@ -106,6 +106,9 @@ export const KanbanColumn = {
     // which has now been fixed with the updateTasks method.
     children: (el, s) => s.root.tasks.filter(t => t.columnId === s.id),
     childExtends: 'TaskCard',
-    childrenAs: 'state'
+    childrenAs: 'state',
+    childProps: (el, rawChild) => ({
+      key: rawChild.id
+    })
   }
 }
